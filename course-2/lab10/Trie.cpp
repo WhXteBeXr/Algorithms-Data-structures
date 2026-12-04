@@ -2,6 +2,8 @@
 
 #include <stdexcept>
 
+// Просматривает все символы до изменения дерева и отвергает значения вне диапазона a-z.
+// Суть: допустить только строки, символы которых можно безопасно превратить в индексы детей.
 void Trie::validate(std::string_view text)
 {
   // Проверяем всю строку до вставки, чтобы неверный символ не оставил часть пути.
@@ -14,6 +16,8 @@ void Trie::validate(std::string_view text)
   }
 }
 
+// Проходит по буквам слова, создаёт недостающие узлы и устанавливает конечный маркер.
+// Суть: добавить слово с переиспользованием общих префиксов и отличить новую запись от дубликата.
 bool Trie::insert(std::string_view word)
 {
   validate(word);
@@ -33,6 +37,8 @@ bool Trie::insert(std::string_view word)
   return inserted;
 }
 
+// Следует по символам строки и возвращает невладеющий адрес узла либо nullptr при отсутствующем переходе.
+// Суть: найти конец пути заданного префикса независимо от наличия там целого слова.
 const Trie::Node* Trie::findNode(std::string_view text) const
 {
   validate(text);
@@ -48,18 +54,24 @@ const Trie::Node* Trie::findNode(std::string_view text) const
   return node;
 }
 
+// Находит узел пути и дополнительно проверяет, отмечен ли он как конец слова.
+// Суть: отличить сохранённое слово от префикса более длинной записи.
 bool Trie::search(std::string_view word) const
 {
   const Node* node = findNode(word);
   return node && node->terminal;
 }
 
+// Проверяет существование пути префикса, не требуя конечного маркера слова.
+// Суть: определить, представлен ли заданный префикс путём в Trie, включая пустой префикс.
 bool Trie::startsWith(std::string_view prefix) const
 {
   // Пустой префикс ведёт в корень даже у пустого Trie.
   return findNode(prefix) != nullptr;
 }
 
+// Обходит детей от a до z, сохраняет слова у конечных маркеров и откатывает общий строковый буфер.
+// Суть: собрать все слова поддерева в лексикографическом порядке без отдельной сортировки.
 void Trie::collect(const Node& node, std::string& word, std::vector<std::string>& result)
 {
   if (node.terminal)
@@ -78,6 +90,8 @@ void Trie::collect(const Node& node, std::string& word, std::vector<std::string>
   }
 }
 
+// Создаёт результат и временный буфер префикса, затем запускает сбор слов от корня.
+// Суть: вернуть отдельный упорядоченный список всех хранимых слов.
 std::vector<std::string> Trie::getAllWords() const
 {
   std::vector<std::string> result;

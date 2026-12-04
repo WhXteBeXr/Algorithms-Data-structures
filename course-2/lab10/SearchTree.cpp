@@ -6,21 +6,29 @@
 #include <utility>
 #include <vector>
 
+// Читает сохранённую высоту узла, для отсутствующей связи возвращает 0.
+// Суть: получить высоту поддерева за O(1), не обходя его узлы.
 int SearchTree::cachedHeight(const Link& node)
 {
   return node ? node->height : 0;
 }
 
+// Вычитает высоту правого поддерева из высоты левого по сохранённым значениям.
+// Суть: определить, в какую сторону и насколько перевешивает узел.
 int SearchTree::balanceFactor(const Node& node)
 {
   return cachedHeight(node.left) - cachedHeight(node.right);
 }
 
+// Пересчитывает высоту существующего узла как максимум высот детей плюс один уровень.
+// Суть: обновить высоту после изменения связей поддерева.
 void SearchTree::updateHeight(Node& node)
 {
   node.height = 1 + std::max(cachedHeight(node.left), cachedHeight(node.right));
 }
 
+// Поднимает левого ребёнка, переносит среднее поддерево и обновляет высоты снизу вверх.
+// Суть: устранить левый перекос правым поворотом, сохранив порядок ключей и владение узлами.
 void SearchTree::rotateRight(Link& node)
 {
   // Сохраняем владельца левого ребёнка, который станет новым корнем поддерева.
@@ -33,6 +41,8 @@ void SearchTree::rotateRight(Link& node)
   node = std::move(top);
 }
 
+// Поднимает правого ребёнка, переносит его левую ветвь и обновляет высоты изменённых узлов.
+// Суть: устранить правый перекос левым поворотом без копирования и потери узлов.
 void SearchTree::rotateLeft(Link& node)
 {
   // Зеркальная передача связей, узлы не копируются и не освобождаются.
@@ -44,6 +54,8 @@ void SearchTree::rotateLeft(Link& node)
   node = std::move(top);
 }
 
+// Обновляет высоту и по знаку перекоса выбирает одиночный или двойной поворот.
+// Суть: восстановить допустимую разницу высот детей текущего узла AVL.
 void SearchTree::balance(Link& node)
 {
   updateHeight(*node);
@@ -68,6 +80,8 @@ void SearchTree::balance(Link& node)
   }
 }
 
+// Рекурсивно находит место ключа и при успешной вставке балансирует предков на обратном пути.
+// Суть: добавить новый ключ, сохранив порядок BST и баланс AVL, дубликат не добавлять.
 bool SearchTree::insertAVL(Link& node, int key)
 {
   if (!node)
@@ -89,6 +103,8 @@ bool SearchTree::insertAVL(Link& node, int key)
   return inserted;
 }
 
+// Выбирает рекурсивную вставку с балансировкой для AVL или итеративную вставку без поворотов для BST.
+// Суть: добавить ключ по правилам выбранного вида дерева и сообщить, был ли он новым.
 bool SearchTree::insert(int key)
 {
   if (kind == Kind::AVL)
@@ -109,6 +125,8 @@ bool SearchTree::insert(int key)
   return true;
 }
 
+// Спускается от корня по сравнениям ключей, не меняет дерево и не передаёт владение узлами.
+// Суть: проверить наличие ключа, на каждом шаге исключая одно из поддеревьев.
 bool SearchTree::search(int key) const
 {
   const Node* node = root.get();
@@ -124,6 +142,8 @@ bool SearchTree::search(int key) const
   return false;
 }
 
+// Для AVL читает сохранённую высоту, для BST обходит узлы явным стеком пар «узел, глубина».
+// Суть: определить число уровней дерева, включая глубокую BST-цепочку без рекурсивного обхода.
 int SearchTree::height() const
 {
   if (kind == Kind::AVL)
@@ -154,6 +174,8 @@ int SearchTree::height() const
   return result;
 }
 
+// Печатает правую ветвь, текущий узел и левую ветвь, для AVL дополнительно показывает высоту и баланс.
+// Суть: наглядно отобразить структуру поддерева и его показатели балансировки.
 void SearchTree::print(const Node* node, std::ostream& out, int depth, char side, bool showBalance)
 {
   if (!node)
@@ -171,6 +193,8 @@ void SearchTree::print(const Node* node, std::ostream& out, int depth, char side
   print(node->left.get(), out, depth + 1, 'L', showBalance);
 }
 
+// Запускает вывод от корня с нулевой глубиной либо печатает сообщение о пустом дереве.
+// Суть: показать всё дерево через общий интерфейс BST и AVL.
 void SearchTree::print(std::ostream& out) const
 {
   if (!root)
@@ -183,6 +207,8 @@ void SearchTree::print(std::ostream& out) const
   }
 }
 
+// Поворотами убирает левых детей корня, затем по одному отделяет и уничтожает узлы без рекурсивной цепочки.
+// Суть: освободить все узлы дерева с ограниченной глубиной стека даже у вырожденного BST.
 SearchTree::~SearchTree()
 {
   // Рекурсивное разрушение глубокой BST-цепочки заменяем циклом без выделений.

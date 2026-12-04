@@ -23,6 +23,8 @@ namespace
     std::size_t hits;
   };
 
+  // Строит выбранное дерево, отдельно измеряет вставку и поиск, затем проверяет число результатов.
+  // Суть: получить время операций и высоту одной структуры на готовых входных данных.
   Measurement measure(SearchTree::Kind kind, std::span<const int> values, std::span<const int> queries)
   {
     SearchTree tree(kind);
@@ -48,6 +50,8 @@ namespace
             std::chrono::duration<double, std::micro>(searched - built).count(), tree.height(), hits};
   }
 
+  // Извлекает времена трёх запусков, сортирует их раздельно и выводит медианы вместе с высотой и попаданиями.
+  // Суть: представить типичные времена вставки и поиска для одного вида дерева.
   void printMedian(std::ostream& out, const char* name, const std::array<Measurement, 3>& runs)
   {
     std::array<double, 3> insertions;
@@ -64,6 +68,8 @@ namespace
   }
 }
 
+// Готовит общие ключи и запросы для BST и AVL, сравнивает случайный и отсортированный порядок вставки.
+// Суть: показать влияние балансировки на форму дерева и скорость его операций.
 void runComparison(std::ostream& out)
 {
   out << "Часть 3. Сравнение BST и AVL\n"

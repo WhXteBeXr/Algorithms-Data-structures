@@ -5,9 +5,11 @@
 #include <string>
 
 // Создаёт собственные узлы по массиву уровней. Значения копируются, сам span не сохраняется.
+// Суть: превратить массив значений по уровням в дерево с собственными узлами.
 BinaryTree::BinaryTree(std::span<const int> values) : root(build(values, 0)) {}
 
 // Строит поддерево с вершиной values[index] и возвращает единственного владельца его корня.
+// Суть: создать текущий узел и рекурсивно присоединить существующих детей из массива.
 std::unique_ptr<BinaryTree::Node> BinaryTree::build(std::span<const int> values, std::size_t index)
 {
   // Выход за массив означает отсутствие узла, в том числе корня для пустого входа.
@@ -34,6 +36,7 @@ std::unique_ptr<BinaryTree::Node> BinaryTree::build(std::span<const int> values,
 
 // Дописывает ключи поддерева в общий result в заданном порядке Pre, In или Post.
 // node только наблюдает узел, владение им и связями остаётся у дерева.
+// Суть: обойти все узлы, выбирая момент записи корня относительно его поддеревьев.
 void BinaryTree::visit(const Node* node, Order order, std::vector<int>& result)
 {
   if (!node)
@@ -60,6 +63,7 @@ void BinaryTree::visit(const Node* node, Order order, std::vector<int>& result)
 }
 
 // Создаёт отдельный результат обхода всего дерева. Состояние и связи дерева не меняются.
+// Суть: собрать выбранный обход всего дерева в отдельный вектор ключей.
 std::vector<int> BinaryTree::traverse(Order order) const
 {
   std::vector<int> result;
@@ -68,6 +72,7 @@ std::vector<int> BinaryTree::traverse(Order order) const
 }
 
 // Возвращает число уровней в поддереве. Для пустой связи высота 0, для листа 1.
+// Суть: найти самый длинный путь вниз и посчитать число уровней на нём.
 std::size_t BinaryTree::height(const Node* node)
 {
   if (!node)
@@ -79,6 +84,7 @@ std::size_t BinaryTree::height(const Node* node)
 }
 
 // Печатает поддерево боком. Depth задаёт отступ, side отмечает корень (*), левого или правого ребёнка.
+// Суть: показать форму поддерева отступами и расположением ветвей вокруг корня.
 void BinaryTree::print(const Node* node, std::ostream& out, std::size_t depth, char side)
 {
   if (!node)
@@ -92,6 +98,7 @@ void BinaryTree::print(const Node* node, std::ostream& out, std::size_t depth, c
 }
 
 // Запускает печать от корня с нулевым отступом или явно сообщает о пустом дереве.
+// Суть: вывести дерево целиком, отдельно обработав отсутствие корня.
 void BinaryTree::print(std::ostream& out) const
 {
   if (!root)
