@@ -10,6 +10,7 @@
 #include <utility>
 
 // Создаёт общие поля транспорта. Строка переходит во владение объекту, цена хранится в целых рублях.
+// Создаёт проверенную общую основу автомобиля, грузовика или мотоцикла.
 Vehicle::Vehicle(std::string brand, int year, std::int64_t price, int power)
   : brand(std::move(brand)), year(year), price(price), power(power)
 {
@@ -27,6 +28,7 @@ Vehicle::Vehicle(std::string brand, int year, std::int64_t price, int power)
 }
 
 // Печатает общие параметры и вызывает describe фактического наследника через базовый интерфейс.
+// Показывает транспорт любого вида в едином формате с его отличительными данными.
 void Vehicle::print(std::ostream& out) const
 {
   out << type() << ' ' << std::quoted(brand) << ", год " << year
@@ -36,6 +38,7 @@ void Vehicle::print(std::ostream& out) const
 }
 
 // Записывает тег и общие поля в том порядке, в котором их разбирает read.
+// Сохраняет общие параметры, необходимые для восстановления транспорта.
 void Vehicle::saveCommon(std::ostream& out) const
 {
   // quoted сохраняет пробелы, кавычки и обратные косые черты в марке.
@@ -44,6 +47,7 @@ void Vehicle::saveCommon(std::ostream& out) const
 
 // Создаёт конкретный тип по тегу, detail трактуется как места, грузоподъёмность или признак коляски.
 // Возвращает unique_ptr основы без копирования и срезки производного объекта.
+// Даёт единый способ создания нужного вида транспорта для меню и загрузки.
 std::unique_ptr<Vehicle> Vehicle::create(std::string_view type, std::string brand,
                                          int year, std::int64_t price, int power, int detail)
 {
@@ -63,6 +67,7 @@ std::unique_ptr<Vehicle> Vehicle::create(std::string_view type, std::string bran
 }
 
 // Читает поля одной текстовой записи и передаёт их фабрике, конструкторы проверяют значения.
+// Восстанавливает из текстовой записи транспорт соответствующего вида.
 std::unique_ptr<Vehicle> Vehicle::read(std::istream& in)
 {
   std::string type, brand;

@@ -9,6 +9,7 @@
 #include <utility>
 
 // Создаёт граф с вершинами 0..vertices-1, рёбер изначально нет. Отрицательный размер запрещён.
+// Подготавливает вершины будущего взвешенного графа.
 Graph::Graph(int vertices) : vertices(vertices)
 {
   if (vertices < 0)
@@ -18,6 +19,7 @@ Graph::Graph(int vertices) : vertices(vertices)
 }
 
 // Проверяет номер вершины до обращения к рабочим массивам алгоритмов.
+// Не допускает работы с вершиной за пределами графа.
 void Graph::checkVertex(int vertex) const
 {
   if (vertex < 0 || vertex >= vertices)
@@ -27,6 +29,7 @@ void Graph::checkVertex(int vertex) const
 }
 
 // Добавляет неориентированное ребро с заданным весом. Петли и параллельные рёбра допустимы.
+// Сохраняет дорогу между двумя вершинами для последующего построения остова.
 void Graph::addEdge(int from, int to, int weight)
 {
   checkVertex(from);
@@ -40,6 +43,7 @@ void Graph::addEdge(int from, int to, int weight)
 }
 
 // Выводит размеры графа и список всех хранимых рёбер, не меняя их порядок.
+// Показывает все дороги графа вместе с их весами.
 void Graph::print(std::ostream& out) const
 {
   out << "V=" << vertices << ", E=" << connections.size() << '\n';
@@ -51,6 +55,7 @@ void Graph::print(std::ostream& out) const
 
 // Строит минимальное остовное дерево от start и возвращает его рёбра и суммарный вес.
 // Для несвязного графа бросает domain_error, исходный граф не изменяет.
+// Соединяет все вершины с минимальной суммарной стоимостью, расширяя одно дерево.
 MstResult Graph::prim(int start) const
 {
   checkVertex(start);
@@ -111,6 +116,7 @@ MstResult Graph::prim(int start) const
 
 // Объединяет компоненты концов ребра, меняя общий массив меток за O(V).
 // False означает, что вершины уже связаны и добавление ребра создало бы цикл.
+// Определяет, соединяет ли ребро разные компоненты, и при необходимости объединяет их.
 bool Graph::merge(std::vector<int>& labels, int from, int to)
 {
   int keep = labels[from];
@@ -138,6 +144,7 @@ bool Graph::merge(std::vector<int>& labels, int from, int to)
 
 // Строит MST, последовательно выбирая дешёвые рёбра между разными компонентами.
 // Возвращает рёбра и вес, при отсутствии единого остова бросает domain_error.
+// Собирает минимальный остов из самых дешёвых рёбер, не создающих цикл.
 MstResult Graph::kruskal() const
 {
   if (vertices == 0)
@@ -176,6 +183,7 @@ MstResult Graph::kruskal() const
 }
 
 // Возвращает группы номеров вершин, связанных путями, включая изолированные вершины.
+// Показывает, какие группы вершин уже соединены дорогами.
 std::vector<std::vector<int>> Graph::components() const
 {
   std::vector<int> labels(vertices);

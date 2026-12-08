@@ -7,6 +7,7 @@
 namespace
 {
   // Проверяет печатный ASCII, чтобы позиции байтов совпадали с позициями символов.
+  // Ограничивает строковые алгоритмы поддерживаемым однобайтовым алфавитом.
   void validate(std::string_view text)
   {
     for (unsigned char symbol : text)
@@ -21,6 +22,7 @@ namespace
 
 // Для каждой позиции возвращает длину наибольшего собственного префикса, совпавшего с суффиксом.
 // Собственный префикс короче всей рассматриваемой части образца. Построение занимает O(M).
+// Подготавливает переходы к меньшим совпадениям, чтобы КМП не начинал проверку заново.
 std::vector<std::size_t> prefixFunction(std::string_view pattern)
 {
   validate(pattern);
@@ -46,6 +48,7 @@ std::vector<std::size_t> prefixFunction(std::string_view pattern)
 
 // Возвращает все начальные индексы образца в тексте, включая перекрывающиеся совпадения.
 // Время O(N+M), текст и образец передаются без копирования и не изменяются.
+// Находит все вхождения образца в текст без возвратов к уже просмотренным позициям текста.
 std::vector<std::size_t> kmpSearch(std::string_view text, std::string_view pattern)
 {
   validate(text);
@@ -82,6 +85,7 @@ std::vector<std::size_t> kmpSearch(std::string_view text, std::string_view patte
 }
 
 // Проверяет совпадение наборов символов с учётом повторов, регистра, пробелов и знаков.
+// Определяет, можно ли получить одну строку перестановкой символов другой.
 bool areAnagrams(std::string_view first, std::string_view second)
 {
   validate(first);

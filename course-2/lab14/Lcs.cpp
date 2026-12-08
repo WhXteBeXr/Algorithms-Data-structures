@@ -12,6 +12,7 @@ namespace
   using Table = std::vector<std::vector<std::size_t>>;
 
   // Разрешает только печатный ASCII: один байт соответствует одному сравниваемому символу.
+  // Не допускает неоднозначной побайтовой обработки многобайтовых символов.
   void validate(std::string_view text)
   {
     for (unsigned char symbol : text)
@@ -25,6 +26,7 @@ namespace
 
   // Восстанавливает все различные LCS для префиксов длины i и j по готовой таблице длин.
   // Возвращает ссылку на множество внутри memo, которое живёт до завершения findAllLcs.
+  // Собирает все оптимальные общие подпоследовательности, не повторяя решения одинаковых состояний.
   const Sequences& restore(std::string_view first, std::string_view second,
                            const Table& table, std::size_t i, std::size_t j, Memo& memo)
   {
@@ -67,6 +69,7 @@ namespace
 
 // Возвращает длину, множество всех наибольших общих подпоследовательностей и таблицу длин.
 // Подпоследовательность сохраняет порядок символов, но допускает пропуски между ними.
+// Находит все самые длинные последовательности символов, общие для двух строк.
 LcsResult findAllLcs(std::string_view first, std::string_view second)
 {
   validate(first);

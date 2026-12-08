@@ -5,6 +5,7 @@
 #include <utility>
 
 // Передаёт общие поля основе Vehicle, detail задаёт число мест.
+// Создаёт автомобиль с допустимым количеством мест.
 Car::Car(std::string brand, int year, std::int64_t price, int power, int detail)
   : Vehicle(std::move(brand), year, price, power), seats(detail)
 {
@@ -16,12 +17,14 @@ Car::Car(std::string brand, int year, std::int64_t price, int power, int detail)
 }
 
 // Дописывает собственное поле в общий вывод Vehicle::print, не меняя объект.
+// Показывает вместимость автомобиля при общем выводе транспорта.
 void Car::describe(std::ostream& out) const
 {
   out << "мест: " << seats;
 }
 
 // Сохраняет общий префикс и дополнительное поле, соответствующее тегу этого наследника.
+// Сохраняет автомобиль вместе с количеством мест для последующей загрузки.
 void Car::save(std::ostream& out) const
 {
   // Перевод строки добавляет Fleet, чтобы все записи имели одинаковые границы.

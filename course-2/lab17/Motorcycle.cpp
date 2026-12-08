@@ -5,6 +5,7 @@
 #include <utility>
 
 // Передаёт общие поля основе Vehicle, detail задаёт наличие коляски.
+// Создаёт мотоцикл с проверенным признаком наличия коляски.
 Motorcycle::Motorcycle(std::string brand, int year, std::int64_t price, int power, int detail)
   : Vehicle(std::move(brand), year, price, power), sidecar(detail != 0)
 {
@@ -17,12 +18,14 @@ Motorcycle::Motorcycle(std::string brand, int year, std::int64_t price, int powe
 }
 
 // Дописывает собственное поле в общий вывод Vehicle::print, не меняя объект.
+// Показывает наличие или отсутствие коляски у мотоцикла.
 void Motorcycle::describe(std::ostream& out) const
 {
   out << "коляска: " << (sidecar ? "да" : "нет");
 }
 
 // Сохраняет общий префикс и дополнительное поле, соответствующее тегу этого наследника.
+// Сохраняет мотоцикл с его дополнительной характеристикой.
 void Motorcycle::save(std::ostream& out) const
 {
   // Перевод строки добавляет Fleet, чтобы все записи имели одинаковые границы.

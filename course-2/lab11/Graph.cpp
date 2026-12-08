@@ -6,6 +6,8 @@
 #include <stdexcept>
 #include <utility>
 
+// Проверяет число вершин и создаёт для каждой пустой список исходящих соседей.
+// Подготавливает ориентированный граф без рёбер с вершинами 0..V-1.
 Graph::Graph(int vertices)
 {
   if (vertices < 0)
@@ -15,6 +17,8 @@ Graph::Graph(int vertices)
   adjacency.resize(static_cast<std::size_t>(vertices));
 }
 
+// Сравнивает индекс с границами графа и при нарушении бросает out_of_range.
+// Защищает операции графа от неверного номера вершины.
 void Graph::checkVertex(int vertex) const
 {
   if (vertex < 0 || vertex >= vertexCount())
@@ -23,6 +27,8 @@ void Graph::checkVertex(int vertex) const
   }
 }
 
+// Суммирует длины всех списков исходящих соседей, каждое направленное ребро учитывает один раз.
+// Возвращает текущее количество рёбер графа.
 std::size_t Graph::edgeCount() const
 {
   std::size_t count = 0;
@@ -33,6 +39,8 @@ std::size_t Graph::edgeCount() const
   return count;
 }
 
+// Проверяет оба конца, ищет повтор в списке from и добавляет to только при его отсутствии.
+// Создаёт направленное ребро и сообщает, изменился ли граф.
 bool Graph::addEdge(int from, int to)
 {
   checkVertex(from);
@@ -47,6 +55,8 @@ bool Graph::addEdge(int from, int to)
   return true;
 }
 
+// Находит to среди соседей from и удаляет найденную запись, отсутствие ребра возвращает false.
+// Убирает заданное направленное ребро, сохраняя остальные связи.
 bool Graph::removeEdge(int from, int to)
 {
   checkVertex(from);
@@ -61,6 +71,8 @@ bool Graph::removeEdge(int from, int to)
   return true;
 }
 
+// Перебирает вершины и печатает их списки исходящих соседей после размеров графа.
+// Показывает структуру графа в виде списков смежности.
 void Graph::print(std::ostream& out) const
 {
   out << "V=" << vertexCount() << ", E=" << edgeCount() << '\n';
@@ -75,6 +87,8 @@ void Graph::print(std::ostream& out) const
   }
 }
 
+// Помечает вершину до спуска и рекурсивно посещает только ещё не обработанных соседей.
+// Дописывает достижимую часть графа в общий результат обхода в глубину.
 void Graph::visit(const Adjacency& graph, int vertex, std::vector<bool>& visited, std::vector<int>& order)
 {
   // Отметка до спуска предотвращает повторный вход через цикл или петлю.
@@ -89,6 +103,8 @@ void Graph::visit(const Adjacency& graph, int vertex, std::vector<bool>& visited
   }
 }
 
+// Создаёт отдельные отметки посещения и запускает рекурсивный обход от проверенной стартовой вершины.
+// Возвращает порядок DFS по направленным рёбрам из start.
 std::vector<int> Graph::dfs(int start) const
 {
   checkVertex(start);
@@ -98,6 +114,8 @@ std::vector<int> Graph::dfs(int start) const
   return order;
 }
 
+// Хранит в явном стеке вершину и следующего соседа, воспроизводя последовательность рекурсивных вызовов.
+// Выполняет тот же DFS без использования рекурсивного стека вызовов.
 std::vector<int> Graph::dfsIterative(int start) const
 {
   checkVertex(start);
@@ -126,6 +144,8 @@ std::vector<int> Graph::dfsIterative(int start) const
   return order;
 }
 
+// Обрабатывает вершины очередью и запоминает предшественника при первом обнаружении каждого соседа.
+// Получает порядок BFS и данные для восстановления кратчайших путей.
 Graph::BfsResult Graph::runBfs(int start) const
 {
   checkVertex(start);
@@ -151,11 +171,15 @@ Graph::BfsResult Graph::runBfs(int start) const
   return result;
 }
 
+// Запускает общий BFS и извлекает из его результата только последовательность посещения.
+// Возвращает обход в ширину из заданной вершины.
 std::vector<int> Graph::bfs(int start) const
 {
   return runBfs(start).order;
 }
 
+// Добавляет обратные связи во временную проекцию и запускает DFS из каждой непосещённой вершины.
+// Разбивает вершины на компоненты связности без учёта направления рёбер.
 std::vector<std::vector<int>> Graph::weakComponents() const
 {
   // Для слабой связности строим временную неориентированную проекцию.
@@ -184,6 +208,8 @@ std::vector<std::vector<int>> Graph::weakComponents() const
   return components;
 }
 
+// Выполняет BFS, затем идёт по предшественникам от цели к старту и разворачивает найденную цепочку.
+// Возвращает путь с минимальным числом рёбер или пустой результат, если цель недостижима.
 std::vector<int> Graph::shortestPath(int start, int end) const
 {
   checkVertex(end);

@@ -10,6 +10,7 @@
 #include <utility>
 
 // Отклоняет пустой, пробельный и многострочный текст, сохраняя формат «один объект - одна строка».
+// Поддерживает допустимый формат строковых полей всех видов изданий.
 void MediaItem::checkText(std::string_view value)
 {
   if (value.find_first_not_of(" \t\r\n") == std::string_view::npos ||
@@ -20,6 +21,7 @@ void MediaItem::checkText(std::string_view value)
 }
 
 // Общая проверка положительного количества: страниц, номера выпуска или минут.
+// Не допускает недопустимого количества страниц, номера выпуска или длительности.
 void MediaItem::checkAmount(int value)
 {
   if (value < 1 || value > 100000)
@@ -29,6 +31,7 @@ void MediaItem::checkAmount(int value)
 }
 
 // Инициализирует проверенную общую часть. Borrower изначально пуст, экземпляр доступен.
+// Создаёт общую основу любого нового, ещё не выданного экземпляра.
 MediaItem::MediaItem(std::string title, int year) : title(std::move(title)), year(year)
 {
   checkText(this->title);
@@ -39,6 +42,7 @@ MediaItem::MediaItem(std::string title, int year) : title(std::move(title)), yea
 }
 
 // Выдаёт доступный экземпляр читателю. Повторная выдача отклоняется до изменения состояния.
+// Переводит доступный экземпляр в состояние выдачи указанному читателю.
 void MediaItem::issue(std::string reader)
 {
   checkText(reader);
@@ -51,6 +55,7 @@ void MediaItem::issue(std::string reader)
 }
 
 // Возвращает выданный экземпляр в библиотеку, повторный возврат считается ошибкой.
+// Делает возвращённый экземпляр снова доступным для выдачи.
 void MediaItem::giveBack()
 {
   if (!isBorrowed())
@@ -62,6 +67,7 @@ void MediaItem::giveBack()
 }
 
 // Печатает общую часть, детали наследника и статус выдачи, не меняя объект.
+// Представляет любое издание пользователю через единый интерфейс.
 void MediaItem::print(std::ostream& out) const
 {
   // Общая часть вывода одна, детали выбираются виртуально по фактическому типу.
@@ -71,6 +77,7 @@ void MediaItem::print(std::ostream& out) const
 }
 
 // Пишет общий префикс записи, включая тег типа и читателя для восстановления выдачи.
+// Сохраняет данные, одинаково устроенные у всех видов библиотечных материалов.
 void MediaItem::saveCommon(std::ostream& out) const
 {
   out << type() << ' ' << std::quoted(title) << ' ' << year << ' ' << std::quoted(borrower) << ' ';
@@ -78,6 +85,7 @@ void MediaItem::saveCommon(std::ostream& out) const
 
 // Фабрика выбирает наследника по тегу и возвращает владельца через единый базовый тип.
 // Проверки полей выполняются конструкторами независимо от источника данных.
+// Позволяет меню и загрузке создавать нужный вид издания одним способом.
 std::unique_ptr<MediaItem> MediaItem::create(std::string_view type, std::string title, int year,
                                           std::string creator, int amount)
 {
@@ -97,6 +105,7 @@ std::unique_ptr<MediaItem> MediaItem::create(std::string_view type, std::string 
 }
 
 // Разбирает поля одной записи и возвращает готовый объект с восстановленным статусом выдачи.
+// Восстанавливает из записи конкретный вид издания вместе с информацией о читателе.
 std::unique_ptr<MediaItem> MediaItem::read(std::istream& in)
 {
   std::string type, title, reader, creator;

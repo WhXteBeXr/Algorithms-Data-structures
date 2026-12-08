@@ -7,6 +7,7 @@
 #include <utility>
 
 // Принимает единоличное владение готовым объектом, пустой указатель отвергает.
+// Включает новый транспорт в каталог и передаёт ему управление временем жизни объекта.
 void Fleet::add(std::unique_ptr<Vehicle> item)
 {
   if (!item)
@@ -18,6 +19,7 @@ void Fleet::add(std::unique_ptr<Vehicle> item)
 }
 
 // Возвращает ссылку без передачи владения. Пустая коллекция и неверный индекс дают исключения.
+// Даёт доступ к выбранному транспорту без копирования и изменения его данных.
 const Vehicle& Fleet::at(std::size_t index) const
 {
   if (items.empty())
@@ -33,6 +35,7 @@ const Vehicle& Fleet::at(std::size_t index) const
 }
 
 // Удаляет объект по текущему индексу, последующие индексы сдвигаются на один.
+// Исключает транспорт из каталога и освобождает его объект.
 void Fleet::remove(std::size_t index)
 {
   if (index >= items.size())
@@ -44,6 +47,7 @@ void Fleet::remove(std::size_t index)
 }
 
 // Выводит текущие индексы и полиморфное описание каждого объекта в переданный поток.
+// Показывает весь текущий состав каталога с индексами для выбора объектов.
 void Fleet::print(std::ostream& out) const
 {
   if (items.empty())
@@ -60,6 +64,7 @@ void Fleet::print(std::ostream& out) const
 
 // Собирает индексы всех объектов, для которых predicate возвращает true. Поиск занимает O(N) проверок.
 // Индексы действительны до изменения порядка или состава коллекции.
+// Собирает все объекты, удовлетворяющие переданному условию поиска.
 std::vector<std::size_t> Fleet::matching(const std::function<bool(const Vehicle&)>& predicate) const
 {
   std::vector<std::size_t> result;
@@ -76,18 +81,21 @@ std::vector<std::size_t> Fleet::matching(const std::function<bool(const Vehicle&
 }
 
 // Ищет все точные совпадения марки с учётом регистра, string_view не сохраняется в коллекции.
+// Отбирает транспорт указанной марки.
 std::vector<std::size_t> Fleet::findBrand(std::string_view brand) const
 {
   return matching([brand](const Vehicle& item) { return item.getBrand() == brand; });
 }
 
 // Возвращает индексы объектов заданного тега CAR, TRUCK или MOTORCYCLE через виртуальный type.
+// Отбирает автомобили, грузовики или мотоциклы по выбранному виду.
 std::vector<std::size_t> Fleet::findType(std::string_view type) const
 {
   return matching([type](const Vehicle& item) { return item.type() == type; });
 }
 
 // Возвращает индексы объектов в замкнутом диапазоне цен [minimum, maximum] в целых рублях.
+// Отбирает транспорт, подходящий под заданный бюджет.
 std::vector<std::size_t> Fleet::findPrice(std::int64_t minimum, std::int64_t maximum) const
 {
   if (minimum < 0 || maximum > Vehicle::maxPrice || minimum > maximum)
@@ -100,6 +108,7 @@ std::vector<std::size_t> Fleet::findPrice(std::int64_t minimum, std::int64_t max
 }
 
 // Сортирует по возрастанию выбранного ключа, порядок при равных ключах не гарантируется.
+// Упорядочивает каталог по выбранной числовой характеристике.
 void Fleet::sort(SortKey key)
 {
   // Выбираем ключ один раз, затем один алгоритм переставляет только владельцев.
@@ -118,6 +127,7 @@ void Fleet::sort(SortKey key)
 }
 
 // Сохраняет весь каталог в текстовый файл, перезаписывая его. Коллекция в памяти не меняется.
+// Сохраняет состав каталога и характеристики всех транспортных средств.
 void Fleet::save(const std::string& filename) const
 {
   std::ofstream out(filename);
@@ -141,6 +151,7 @@ void Fleet::save(const std::string& filename) const
 
 // Заменяет коллекцию содержимым файла только после полной проверки всех записей.
 // При ошибке временные объекты освобождаются, прежняя коллекция сохраняется.
+// Восстанавливает полный каталог, сохраняя прежний состав при ошибке файла.
 void Fleet::load(const std::string& filename)
 {
   std::ifstream in(filename);

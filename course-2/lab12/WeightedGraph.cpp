@@ -4,6 +4,8 @@
 #include <ostream>
 #include <stdexcept>
 
+// Проверяет размер и заполняет матрицу значением infinity, запоминая признак направленности.
+// Создаёт взвешенный граф без рёбер.
 WeightedGraph::WeightedGraph(int vertices, bool directed) : directed(directed)
 {
   if (vertices < 0)
@@ -13,6 +15,8 @@ WeightedGraph::WeightedGraph(int vertices, bool directed) : directed(directed)
   weights.assign(vertices, std::vector<Distance>(vertices, infinity));
 }
 
+// Проверяет принадлежность индекса диапазону 0..V-1 и бросает out_of_range при нарушении.
+// Не допускает обращения к несуществующей вершине.
 void WeightedGraph::checkVertex(int vertex) const
 {
   if (vertex < 0 || vertex >= vertexCount())
@@ -21,6 +25,8 @@ void WeightedGraph::checkVertex(int vertex) const
   }
 }
 
+// Записывает вес в ячейку матрицы, для неориентированного графа меняет и зеркальную ячейку.
+// Добавляет ребро или заменяет его прежний вес.
 void WeightedGraph::addEdge(int from, int to, int weight)
 {
   checkVertex(from);
@@ -32,6 +38,8 @@ void WeightedGraph::addEdge(int from, int to, int weight)
   }
 }
 
+// Просматривает матрицу, пропускает infinity и выводит неориентированные рёбра без зеркальных повторов.
+// Показывает существующие рёбра графа и их веса.
 void WeightedGraph::print(std::ostream& out) const
 {
   out << "V=" << vertexCount() << ", " << (directed ? "ориентированный" : "неориентированный") << '\n';
@@ -47,6 +55,8 @@ void WeightedGraph::print(std::ostream& out) const
   }
 }
 
+// Складывает два конечных расстояния и отвергает сумму вне открытого диапазона (-INF, INF).
+// Сохраняет различие между допустимым расстоянием и меткой недостижимости.
 WeightedGraph::Distance WeightedGraph::addDistances(Distance left, Distance right)
 {
   // Конечные значения хранятся строго между -INF и INF. Их сумма помещается в int64_t.
@@ -58,6 +68,8 @@ WeightedGraph::Distance WeightedGraph::addDistances(Distance left, Distance righ
   return sum;
 }
 
+// Выбирает ближайшую необработанную вершину и улучшает расстояния через её исходящие рёбра.
+// Находит кратчайшие расстояния из одного источника при неотрицательных весах.
 std::vector<WeightedGraph::Distance> WeightedGraph::dijkstra(int start) const
 {
   checkVertex(start);
@@ -102,6 +114,8 @@ std::vector<WeightedGraph::Distance> WeightedGraph::dijkstra(int start) const
   return distance;
 }
 
+// По очереди разрешает промежуточные вершины, обновляет расстояния и первые шаги, проверяет отрицательные циклы.
+// Находит кратчайшие расстояния между всеми парами и сохраняет данные для восстановления путей.
 WeightedGraph::FloydResult WeightedGraph::floydWarshall() const
 {
   const int vertices = vertexCount();
@@ -152,6 +166,8 @@ WeightedGraph::FloydResult WeightedGraph::floydWarshall() const
   return result;
 }
 
+// Проверяет концы и достижимость, затем следует по матрице next до цели.
+// Возвращает последовательность вершин найденного пути или пустой результат при его отсутствии.
 std::vector<int> WeightedGraph::FloydResult::path(int from, int to) const
 {
   const int vertices = static_cast<int>(distance.size());

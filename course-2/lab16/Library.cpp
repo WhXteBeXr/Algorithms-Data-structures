@@ -6,6 +6,7 @@
 #include <utility>
 
 // Принимает единоличное владение готовым объектом, пустой указатель отвергает.
+// Передаёт новый библиотечный экземпляр под управление коллекции.
 void Library::add(std::unique_ptr<MediaItem> item)
 {
   if (!item)
@@ -17,6 +18,7 @@ void Library::add(std::unique_ptr<MediaItem> item)
 }
 
 // Возвращает ссылку без передачи владения. Пустая коллекция и неверный индекс дают исключения.
+// Даёт доступ к выбранному экземпляру для выдачи или возврата.
 MediaItem& Library::at(std::size_t index)
 {
   if (items.empty())
@@ -32,6 +34,7 @@ MediaItem& Library::at(std::size_t index)
 }
 
 // Удаляет объект по текущему индексу, последующие индексы сдвигаются на один.
+// Убирает доступный экземпляр из библиотеки с автоматическим освобождением памяти.
 void Library::remove(std::size_t index)
 {
   if (index >= items.size())
@@ -48,6 +51,7 @@ void Library::remove(std::size_t index)
 }
 
 // Выводит текущие индексы и полиморфное описание каждого объекта в переданный поток.
+// Показывает состав библиотеки и состояние каждого экземпляра.
 void Library::print(std::ostream& out) const
 {
   out << "Изданий: " << items.size() << '\n';
@@ -59,6 +63,7 @@ void Library::print(std::ostream& out) const
 }
 
 // Сохраняет весь каталог в текстовый файл, перезаписывая его. Коллекция в памяти не меняется.
+// Создаёт сохраняемое состояние библиотеки, включая действующие выдачи.
 void Library::save(const std::string& filename) const
 {
   std::ofstream out(filename);
@@ -82,6 +87,7 @@ void Library::save(const std::string& filename) const
 
 // Заменяет коллекцию содержимым файла только после полной проверки всех записей.
 // При ошибке временные объекты освобождаются, прежняя коллекция сохраняется.
+// Восстанавливает библиотеку из файла целиком, не теряя прежние данные при ошибке.
 void Library::load(const std::string& filename)
 {
   std::ifstream in(filename);
